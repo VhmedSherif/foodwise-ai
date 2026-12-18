@@ -1,0 +1,110 @@
+// ============================================================
+// FoodWiseAI — Power BI DAX Measures (Max 4 Pages)
+// Course: NTI Alexandria_AI_for_Business_14Nov
+// Load CSVs from data/summaries/ exported by the Colab notebooks
+// ============================================================
+
+// --- Page 1: Executive Overview (eda_m5_state_store_category) ---
+Total Units Sold =
+SUM(eda_m5_state_store_category[total_units_sold])
+
+Total Revenue =
+SUM(eda_m5_state_store_category[total_revenue])
+
+Avg Daily Units per Store =
+AVERAGE(eda_m5_state_store_category[avg_daily_units])
+
+Avg Selling Price =
+AVERAGE(eda_m5_state_store_category[avg_sell_price])
+
+Active Stores =
+DISTINCTCOUNT(eda_m5_state_store_category[store_id])
+
+Revenue Share % =
+DIVIDE(
+    [Total Revenue],
+    CALCULATE([Total Revenue], ALL(eda_m5_state_store_category)),
+    0
+)
+
+// --- Page 2: Time, Pricing & Events (eda_m5_monthly_seasonality & eda_m5_day_of_week_snap) ---
+Monthly Total Units =
+SUM(eda_m5_monthly_seasonality[total_units_sold])
+
+Monthly Avg Price =
+AVERAGE(eda_m5_monthly_seasonality[avg_sell_price])
+
+SNAP Avg Daily Units =
+CALCULATE(
+    AVERAGE(eda_m5_day_of_week_snap[avg_daily_units]),
+    eda_m5_day_of_week_snap[snap_flag] = 1
+)
+
+Non-SNAP Avg Daily Units =
+CALCULATE(
+    AVERAGE(eda_m5_day_of_week_snap[avg_daily_units]),
+    eda_m5_day_of_week_snap[snap_flag] = 0
+)
+
+SNAP Uplift % =
+DIVIDE(
+    [SNAP Avg Daily Units] - [Non-SNAP Avg Daily Units],
+    [Non-SNAP Avg Daily Units],
+    0
+)
+
+Event Day Avg Units =
+CALCULATE(
+    AVERAGE(eda_m5_day_of_week_snap[avg_daily_units]),
+    eda_m5_day_of_week_snap[has_event] = 1
+)
+
+// --- Page 3: ML Forecast & Model Comparison (ml_model_comparison & ml_actual_vs_predicted_sample & ml_top_error_items) ---
+Best Model RMSE =
+MIN(ml_model_comparison[RMSE])
+
+Best Model MAE =
+MIN(ml_model_comparison[MAE])
+
+Best Model R2 =
+MAX(ml_model_comparison[R2])
+
+Actual Units (Test) =
+SUM(ml_actual_vs_predicted_sample[actual_sales])
+
+Predicted Units (Test) =
+SUM(ml_actual_vs_predicted_sample[predicted_sales])
+
+Forecast Bias =
+[Predicted Units (Test)] - [Actual Units (Test)]
+
+Forecast Error (MAE Test) =
+AVERAGEX(
+    ml_actual_vs_predicted_sample,
+    ABS(ml_actual_vs_predicted_sample[actual_sales] - ml_actual_vs_predicted_sample[predicted_sales])
+)
+
+Avg Item RMSE =
+AVERAGE(ml_top_error_items[item_rmse])
+
+// --- Page 4: Fruit Quality DL Summary (dl_model_comparison & dl_per_class_metrics) ---
+Best DL Test Accuracy =
+MAX(dl_model_comparison[test_accuracy])
+
+Best DL Macro F1 =
+MAX(dl_model_comparison[macro_f1])
+
+Accuracy Gain (CNN vs ANN) =
+VAR cnn_acc = CALCULATE(MAX(dl_model_comparison[test_accuracy]), dl_model_comparison[model] = "CNN")
+VAR ann_acc = CALCULATE(MAX(dl_model_comparison[test_accuracy]), dl_model_comparison[model] = "ANN")
+RETURN cnn_acc - ann_acc
+
+Avg Rotten Recall =
+CALCULATE(
+    AVERAGE(dl_per_class_metrics[recall]),
+    CONTAINSSTRING(dl_per_class_metrics[class_name], "rotten") ||
+    CONTAINSSTRING(dl_per_class_metrics[class_name], "Rotten")
+)
+
+Waste Risk Score =
+1 - [Avg Rotten Recall]

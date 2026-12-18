@@ -1,0 +1,38 @@
+# Python & Jupyter
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+venv/
+.env
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Raw datasets & huge files (keep in Google Drive only)
+data/raw/
+sales_train_*.csv
+sell_prices.csv
+sample_submission.csv
+*.zip
+*.tar.gz
+*.jpg
+*.jpeg
+*.png
+*.webp
+!images/**/*.png
+
+# Heavy trained model weights
+models/*.keras
+models/*.h5
+models/*.pkl
+models/*.joblib
+models/*.pt
+models/*.pth
+
+# Power BI local cache
+*.pbit.local
+*.pbip.local
+**/localSettings.json
+**/cache.abf
